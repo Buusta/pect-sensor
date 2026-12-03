@@ -74,23 +74,41 @@ def disconnect_button():
                 state='normal'
             )
 
-for p in sensor.protocol.available_ports:
-    menu_ports.add_command(label=f'{p}', command= lambda p=p: [sensor.protocol.connect(p.vid),
-                                                               connection_label.config(text=f"Connected via: {p}"),
-                                                               state_label.config(text="Wachten op meting..."),
-                                                               disconnect_button()])
-if sensor.protocol.available_ports == []:
-    menu_ports.add_command(label='No port found', state="disabled", command=None)
+accessable_ports = []
 
-menu_ports.add_separator()
-menu_ports.add_command(label='Disconnect',
-                       command= lambda: [sensor.protocol.disconnect(),
-                                        connection_label.config(text=f"Disconnected"),
-                                        menu_ports.entryconfigure(
-                                                        "Disconnect",
-                                                        state='disabled'
-                                                        )],
-                        state='disabled')
+def not_connected():
+    menu_ports.add_command(label='No port found', state="disabled", command=None)
+    menu_ports.add_separator()
+    menu_ports.add_command(label='Disconnect',
+                        command= lambda: [sensor.protocol.disconnect(),
+                                            connection_label.config(text=f"Disconnected"),
+                                            menu_ports.entryconfigure(
+                                                            "Disconnect",
+                                                            state='disabled'
+                                                            )],
+                            state='disabled')
+
+def port_connect():
+    global accessable_ports
+    current_ports = sensor.protocol.get_available_ports()
+    
+    root.after(1000, port_connect)
+    if accessable_ports == current_ports:
+        return
+
+    if current_ports == []:
+        not_connected()
+    
+    menu_ports.delete(0)
+    for p in current_ports:
+        menu_ports.add_command(label=f'{p}', command= lambda p=p: [sensor.protocol.connect(p.vid),
+                                                                    connection_label.config(text=f"Connected via: {p}"),
+                                                                    state_label.config(text="Wachten op meting..."),
+                                                                    disconnect_button()])
+            
+    accessable_ports = current_ports
+    
+port_connect()
 
 # Labels voor de gemiddelde waarde
 thickness_label = tk.Label(root, text="Dikte in mm: ", font=("Arial", 14, "bold"))
