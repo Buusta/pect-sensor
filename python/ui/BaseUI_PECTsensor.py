@@ -65,27 +65,32 @@ state_label = tk.Label(
 )
 state_label.pack(side=tk.TOP, pady=5)
 
+# Disconnect button
+def disconnect_button():
+    if not sensor.protocol.serial == None:
+        if sensor.protocol.serial.is_open == True:
+            menu_ports.entryconfigure(
+                "Disconnect",
+                state='normal'
+            )
+
 for p in sensor.protocol.available_ports:
-    menu_ports.add_command(
-        label=f"{p}",
-        command=lambda p=p: [
-            sensor.protocol.connect(p.vid),
-            connection_label.config(text=f"Connected via: {p}"),
-            state_label.config(text="Wachten op meting..."),
-        ],
-    )
-if sensor.protocol.serial != None:
-    if sensor.protocol.serial.is_open == True:
-        menu_ports.add_separator()
-        menu_ports.add_command(
-            label="Disconnect",
-            command=lambda: [
-                sensor.protocol.disconnect(),
-                connection_label.config(text="Disconnected"),
-            ],
-        )
-else:
-    menu_ports.add_command(label="No port found", state="disabled")
+    menu_ports.add_command(label=f'{p}', command= lambda p=p: [sensor.protocol.connect(p.vid),
+                                                               connection_label.config(text=f"Connected via: {p}"),
+                                                               state_label.config(text="Wachten op meting..."),
+                                                               disconnect_button()])
+if sensor.protocol.available_ports == []:
+    menu_ports.add_command(label='No port found', state="disabled", command=None)
+
+menu_ports.add_separator()
+menu_ports.add_command(label='Disconnect',
+                       command= lambda: [sensor.protocol.disconnect(),
+                                        connection_label.config(text=f"Disconnected"),
+                                        menu_ports.entryconfigure(
+                                                        "Disconnect",
+                                                        state='disabled'
+                                                        )],
+                        state='disabled')
 
 # Labels voor de gemiddelde waarde
 thickness_label = tk.Label(root, text="Dikte in mm: ", font=("Arial", 14, "bold"))
