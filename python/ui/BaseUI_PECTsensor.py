@@ -23,22 +23,12 @@ root.wm_title("PECT-control")
 menubar = tk.Menu(root)
 root["menu"] = menubar
 
-
 def exit():
     sensor.protocol.disconnect()
     root.destroy()
 
-
 menu_ports = tk.Menu(menubar, tearoff=0)
 menubar.add_cascade(menu=menu_ports, label="Ports")
-
-state_label = tk.Label(
-    root,
-    text="Wachten op connectie...",
-    foreground="#B50000",
-    font=("Arial", 18, "bold"),
-)
-state_label.pack(side=tk.TOP, pady=5)
 
 # menubar.add_cascade(menu=menu_test, label="Test")
 # menu_test = tk.Menu(menubar, tearoff=0)
@@ -67,6 +57,14 @@ state_label.pack(side=tk.TOP, pady=5)
 connection_label = tk.Label(root, text="Not Connected", font=("Arial", 10))
 connection_label.pack(side=tk.TOP)
 
+state_label = tk.Label(
+    root,
+    text="Wachten op connectie...",
+    foreground="#B50000",
+    font=("Arial", 18, "bold"),
+)
+state_label.pack(side=tk.TOP, pady=5)
+
 for p in sensor.protocol.available_ports:
     menu_ports.add_command(
         label=f"{p}",
@@ -90,9 +88,8 @@ else:
     menu_ports.add_command(label="No port found", state="disabled")
 
 # Labels voor de gemiddelde waarde
-average_label = tk.Label(root, text="Average/Gemiddelde: ", font=("Arial", 14, "bold"))
-average_label.pack(side=tk.TOP, pady=10)
-
+thickness_label = tk.Label(root, text="Dikte in mm: ", font=("Arial", 14, "bold"))
+thickness_label.pack(side=tk.TOP, pady=10)
 
 # Matplotlib figure
 fig = Figure(figsize=(7, 4))
@@ -133,34 +130,37 @@ def update_graph():
 
     keuze = dropdown.get()
 
-    # Nieuwe meetwaarde simuleren !!DIT VERVANGEN MET UITEINDELIJK REËLE DATA!!
-    Residuals = np.random.normal(10, 2, 20)
-    Fit = np.random.normal(10, 1, 20)
-    Tesla = np.random.normal(10, 5, 20)
-
-    data = Residuals
-    data_fit = Fit
-    raw_data = Tesla
-
     ax.clear()
 
     ax.plot(
         measurement_processor.df["time_ms"],
         measurement_processor.df["normalized_data_residuals"],
     )
-    #     if keuze == "Residuals en Fit":
-    #         ax.plot(data, label="Residuals", color="red")
-    #         ax.plot(data_fit, label="Fit", color="blue")
-    #
-    #     elif keuze == "Residuals":
-    #         ax.plot(data, label="Residuals", color="red")
-    #
-    #     elif keuze == "Fit":
-    #         ax.plot(data_fit, label="Fit", color="blue")
-    #
-    #     elif keuze == "Raw Hallsensor Data":
-    #
-    #         ax.plot(y_data, label="Raw Hallsensor Data", color="green")
+    
+    if keuze == "Residuals en Fit":
+        ax.plot(x=measurement_processor.df["time_ms"],
+                y=measurement_processor.df["normalized_data_residuals"],
+                label="Residuals",
+                color="red")
+        #ax.plot(data_fit, label="Fit", color="blue")
+    
+    elif keuze == "Residuals":
+        ax.plot(x=measurement_processor.df["time_ms"],
+                y=measurement_processor.df["normalized_data_residuals"],
+                label="Residuals",
+                color="red")
+
+    #elif keuze == "Fit":
+    #    ax.plot(x=measurement_processor.df["time_ms"],
+    #            y=measurement_processor.df["normalized_data_residuals"],
+    #            label="Fit",
+    #            color="blue")
+
+    elif keuze == "Raw Hallsensor Data":
+        ax.plot(x=measurement_processor.df["time_ms"],
+                y=measurement_processor.df["mT"],
+                label="Raw Hallsensor Data",
+                color="green")
 
     ax.legend(loc="upper right")
     ax.set_title("Live metingen")
@@ -209,13 +209,6 @@ start_button.pack(side=tk.LEFT, padx=5, pady=5)
 
 calibrate_button = tk.Button(button_frame, text="Calibrate", command=calibrate)
 calibrate_button.pack(side=tk.LEFT, padx=5, pady=5)
-
-
-# save_button = tk.Button(button_frame, text="Calibrate", command=calibrate)
-# save_button.pack(side=tk.LEFT, padx=5, pady=5)
-#
-# stop_button = tk.Button(button_frame, text="Stop", command=stop)
-# stop_button.pack(side=tk.LEFT, padx=5, pady=5)
 
 
 msts: tk.IntVar = tk.IntVar(value=100)
