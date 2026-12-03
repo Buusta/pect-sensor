@@ -141,19 +141,19 @@ def update_graph():
         measurement_processor.df["time_ms"],
         measurement_processor.df["normalized_data_residuals"],
     )
-    
-    if keuze == "Residuals en Fit":
-        ax.plot(x=measurement_processor.df["time_ms"],
-                y=measurement_processor.df["normalized_data_residuals"],
-                label="Residuals",
-                color="red")
+
+    #if keuze == "Residuals en Fit":
+    #    ax.plot(x=measurement_processor.df["time_ms"],
+    #            y=measurement_processor.df["normalized_data_residuals"],
+    #            label="Residuals",
+    #            color="red")
         #ax.plot(data_fit, label="Fit", color="blue")
     
-    elif keuze == "Residuals":
-        ax.plot(x=measurement_processor.df["time_ms"],
-                y=measurement_processor.df["normalized_data_residuals"],
-                label="Residuals",
-                color="red")
+    #elif keuze == "Residuals":
+    #    ax.plot(x=measurement_processor.df["time_ms"],
+    #            y=measurement_processor.df["normalized_data_residuals"],
+    #            label="Residuals",
+    #            color="red")
 
     #elif keuze == "Fit":
     #    ax.plot(x=measurement_processor.df["time_ms"],
@@ -161,11 +161,11 @@ def update_graph():
     #            label="Fit",
     #            color="blue")
 
-    elif keuze == "Raw Hallsensor Data":
-        ax.plot(x=measurement_processor.df["time_ms"],
-                y=measurement_processor.df["mT"],
-                label="Raw Hallsensor Data",
-                color="green")
+    #elif keuze == "Raw Hallsensor Data":
+    #    ax.plot(x=measurement_processor.df["time_ms"],
+    #            y=measurement_processor.df["mT"],
+    #            label="Raw Hallsensor Data",
+    #            color="green")
 
     ax.legend(loc="upper right")
     ax.set_title("Live metingen")
