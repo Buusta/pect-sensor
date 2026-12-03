@@ -148,7 +148,7 @@ def update_graph():
     #            label="Residuals",
     #            color="red")
         #ax.plot(data_fit, label="Fit", color="blue")
-    
+
     #elif keuze == "Residuals":
     #    ax.plot(x=measurement_processor.df["time_ms"],
     #            y=measurement_processor.df["normalized_data_residuals"],
@@ -224,7 +224,7 @@ def set_msts(event=None):
 
 
 spinbox = tk.Spinbox(
-    button_frame, width=4, to=1000, command=set_msts, textvariable=msts
+    button_frame, width=4, to=1000, command=set_msts, textvariable=msts, increment = 10
 )
 spinbox.pack(side=tk.LEFT, padx=5, pady=5)
 spinbox.bind("<Return>", set_msts)
