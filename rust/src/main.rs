@@ -27,8 +27,8 @@ const PWM_TOP: u16 = (TIME_MS as u32 * TICKS_PER_MS - 1) as u16;
 const _: () = assert!(TIME_MS as u32 * TICKS_PER_MS <= 65_536); // max ~52 ms
 
 // calibration samples
-const CAL_MS: usize = 1000;
-const CAL_CHUNKS: usize = CAL_MS * 1000 / BIN_SIZE_US / CHUNK; // 1000 chunks
+// const CAL_MS: usize = 1000;
+// const CAL_CHUNKS: usize = CAL_MS * 1000 / BIN_SIZE_US / CHUNK; // 1000 chunks
 
 const _: () = assert!(N % CHUNK == 0);
 const _: () = assert!(BIN_SIZE_US >= 2); // the ADC can't go faster than 2 us
@@ -199,22 +199,14 @@ fn main() -> ! {
         send(&mut usb_dev, &mut serial, ok.as_bytes());
         accum.fill(0);
 
-        // calibration (PWM off), then start the PWM at a chunk boundary
-        let mut cal_sum: u64 = 0;
-        for k in 0..CAL_CHUNKS {
-            while !transfer.is_done() {
-                usb_dev.poll(&mut [&mut serial]);
-            }
-            let (buf, next) = transfer.wait();
-            if k == CAL_CHUNKS - 1 {
-                pwm.set_counter(0); // restart the period from 0 (needed for 2nd+ runs)
-                pwm.enable();
-            }
-            for i in 0..CHUNK {
-                cal_sum += buf[i] as u64;
-            }
-            transfer = next.write_next(buf);
+        // sync to a DMA chunk boundary, then start the PWM there
+        while !transfer.is_done() {
+            usb_dev.poll(&mut [&mut serial]);
         }
+        let (buf, next) = transfer.wait();
+        pwm.set_counter(0); // restart the period from 0 (needed for 2nd+ runs)
+        pwm.enable();
+        transfer = next.write_next(buf);
 
         // accumulate s.averages periods
         let mut pos = 0usize;
@@ -233,18 +225,6 @@ fn main() -> ! {
         pwm.disable();
 
         // --- dump the sums ---
-        let b = cal_sum * 1000 / (CAL_CHUNKS * CHUNK) as u64;
-        let mut hdr: String<96> = String::new();
-        let _ = write!(
-            hdr,
-            "# baseline_counts={}.{:03} cal_ms={} bin_us={} averages={}\n",
-            b / 1000,
-            b % 1000,
-            CAL_MS,
-            BIN_SIZE_US,
-            s.averages
-        );
-        send(&mut usb_dev, &mut serial, hdr.as_bytes());
         send(&mut usb_dev, &mut serial, b"time_ms,value\n");
 
         let mut line: String<32> = String::new();
