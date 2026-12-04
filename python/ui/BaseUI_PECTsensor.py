@@ -108,27 +108,28 @@ def connect_to_port(port):
 
 
 def update_ports_menu(ports):
-    global connected_port
     ports_menu.delete(0, "end")
 
     if ports == []:
         ports_menu.add_command(label="Geen apparaat gedetecteerd", state="disabled")
         if not connected_port is None:
-            connected_port = None
             disconnect()
-
+            return
     else:
         for p in ports:
             ports_menu.add_command(label=f"{p}", command=lambda p=p: connect_to_port(p))
         if not connected_port in ports and not connected_port is None:
-            connected_port = None
             disconnect()
+            return
 
-    if connected_port is not None:
+    crazy = connected_port is None
+
+    if not crazy:
         ports_menu.add_separator()
         ports_menu.add_command(label="Verbinding verbreken", command=disconnect)
-    #else:
-        #ports_menu.add_command(label="Verbinding verbroken", state="disabled")
+    else:
+        ports_menu.add_separator()
+        ports_menu.add_command(label="Verbinding verbroken", state="disabled")
 
 
 available_ports = None
