@@ -49,6 +49,7 @@ menubar.add_cascade(menu=ports_menu, label="Ports")
 
 file_menu.add_command(label="Bestand opslaan", command=lambda: save_file())
 file_menu.add_command(label="Bestand openen", command=lambda: open_file())
+file_menu.add_separator()
 file_menu.add_command(label="Afsluiten", command=lambda: exit())
 file_menu.add_command(label="test",
     command=lambda:print(measurements))
@@ -113,7 +114,7 @@ def update_ports_menu(ports):
     ports_menu.delete(0, "end")
 
     if ports == []:
-        ports_menu.add_command(label="No ports found", state="disabled")
+        ports_menu.add_command(label="Geen apparaat gedetecteerd", state="disabled")
         if not connected_port is None:
             connected_port = None
             disconnect()
@@ -125,10 +126,11 @@ def update_ports_menu(ports):
             connected_port = None
             disconnect()
 
-    if connected_port is None:
-        ports_menu.add_command(label="Disconnected", state="disabled")
-    else:
-        ports_menu.add_command(label="Disconnect", command=disconnect)
+    if connected_port is not None:
+        ports_menu.add_separator()
+        ports_menu.add_command(label="Verbinding verbreken", command=disconnect)
+    #else:
+        #ports_menu.add_command(label="Verbinding verbroken", state="disabled")
 
 
 available_ports = None
