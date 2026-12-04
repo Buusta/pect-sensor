@@ -327,19 +327,25 @@ def update_measurement_list():
         measurements_list.append(mst.name)
 
     measurement_choices.set(measurements_list)
+    alternating_colorize()
 
+
+def alternating_colorize():
     # Colorize alternating lines of the listbox
-    for i in range(0,len(measurements),2):
-        if i == len(measurements)-1:
-            break
-        measurement_listbox.itemconfigure(i+1, background='#f0f0ff')
+    for i in range(0,len(measurements)-1):
+        if i % 2 == 0:
+            measurement_listbox.itemconfigure(i+1, background='#f0f0ff')
+        else:
+            measurement_listbox.itemconfigure(i+1, background='#ffffff')
+
 
 def delete_measurement():
     index = measurement_listbox.curselection()
     measurement_listbox.delete(index)
     unpacked_index = index[0]
     measurements.pop(unpacked_index)
-    
+    alternating_colorize()
+
 
 measurement_listbox = tk.Listbox(frame_right,
 #                                 height=50,
