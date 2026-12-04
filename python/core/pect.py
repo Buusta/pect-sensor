@@ -31,6 +31,7 @@ class DataProcessor:
         df: pd.DataFrame,
         ceil_time_range: tuple = (13.0, 15.0),
         floor_time_range: tuple = (27.5, 30.0),
+        name: str = ""
     ):
         self.df = df
         self.df["voltage"] = (
