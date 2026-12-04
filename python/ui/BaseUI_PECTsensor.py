@@ -9,10 +9,10 @@ from matplotlib.backend_bases import key_press_handler
 from matplotlib.backends._backend_tk import NavigationToolbar2Tk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
+from serial.tools.list_ports_common import ListPortInfo
 
 from core import pec_sensor as pec
 from core import pect
-
 
 dispatch = lambda fn: root.after(0, fn)
 sensor = pec.PECSensor(dispatch=dispatch)
@@ -47,12 +47,12 @@ state_label = tk.Label(
 state_label.pack(side=tk.TOP, pady=5)
 
 
-connected = False
+connected_port: ListPortInfo | None = None
 
 
 def disconnect():
-    global connected
-    connected = False
+    global connected_port
+    connected_port = None
     sensor.protocol.disconnect()
     update_ports_menu(sensor.protocol.get_available_ports())
     state_label.config(text="Wachten op connectie...")
@@ -62,8 +62,8 @@ def disconnect():
 
 
 def connect_to_port(port):
-    global connected
-    connected = True
+    global connected_port
+    connected_port = port
     sensor.protocol.connect(port.vid)
     update_ports_menu(sensor.protocol.get_available_ports())
     state_label.config(text="Wachten op kalibratie...")
@@ -72,19 +72,27 @@ def connect_to_port(port):
 
 
 def update_ports_menu(ports):
+    global connected_port
     ports_menu.delete(0, "end")
 
     if ports == []:
         ports_menu.add_command(label="No ports found", state="disabled")
+        if not connected_port is None:
+            connected_port = None
+            disconnect()
 
     else:
         for p in ports:
             ports_menu.add_command(label=f"{p}", command=lambda p=p: connect_to_port(p))
+        if not connected_port in ports:
+            connected_port = None
+            disconnect()
 
-    if connected:
-        ports_menu.add_command(label="Disconnect", command=disconnect)
-    else:
+    if connected_port is None:
         ports_menu.add_command(label="Disconnected", state="disabled")
+    else:
+        ports_menu.add_command(label="Disconnect", command=disconnect)
+
 
 
 available_ports = None
@@ -136,7 +144,6 @@ def set_cal_cache(df):
     calibration_df = df
     start_button.config(state="active")
     state_label.config(text="Wachten op meting...")
-
 
 
 def update_graph():
