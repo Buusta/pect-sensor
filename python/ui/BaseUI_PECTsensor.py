@@ -43,11 +43,13 @@ def exit():
 
 
 file_menu = tk.Menu(menubar, tearoff=0)
-menubar.add_cascade(menu=file_menu, label="File")
+menubar.add_cascade(menu=file_menu, label="Bestand")
 ports_menu = tk.Menu(menubar, tearoff=0)
 menubar.add_cascade(menu=ports_menu, label="Ports")
 
-file_menu.add_command(label="Quit", command=lambda: exit())
+file_menu.add_command(label="Afsluiten", command=lambda: exit())
+file_menu.add_command(label="Bestand opslaan", command=lambda: save_file())
+file_menu.add_command(label="Bestand openen", command=lambda: open_file())
 
 # Connection
 connection_label = tk.Label(frame_left, text="Niet verbonden", font=("Arial", 10))
@@ -62,13 +64,26 @@ state_label = tk.Label(
 state_label.pack(side=tk.TOP, pady=5)
 
 
-connected_port: ListPortInfo | None = None
-
-
 def save_file():
     if len(measurements) == 0:
         return
 
+    f = filedialog.asksaveasfilename(initialfile = 'Untitled.pect',
+    defaultextension=".pect",filetypes=[("PECT measurement","*.pect")])
+
+    pect_io.save_pect(f, measurements)
+
+def open_file():
+    global measurements
+    f = filedialog.askopenfilename(
+        defaultextension=".pect",
+        filetypes=[("PECT measurement","*.pect")
+        ])
+
+    measurements = pect_io.load_pect(f)
+    print(measurements)
+
+connected_port: ListPortInfo | None = None
 
 def disconnect():
     global connected_port
@@ -112,6 +127,7 @@ def update_ports_menu(ports):
         ports_menu.add_command(label="Disconnected", state="disabled")
     else:
         ports_menu.add_command(label="Disconnect", command=disconnect)
+
 
 available_ports = None
 
@@ -174,6 +190,8 @@ def update_graph():
 
     measurement_processor.get_residuals(calibration_processor)
 
+    measurements.append(measurement_processor)
+
     keuze = dropdown.get()
 
     ax.clear()
@@ -214,9 +232,6 @@ def update_graph():
     ax.set_xlabel("Tijd (in milliseconden)")
 
     canvas.draw()
-
-    measurement_processor.df.to_csv("measurement.csv")
-    calibration_processor.df.to_csv("calibration.csv")
 
     average = np.mean(data)
     # state_label.config(text=f"{average:.3f}", foreground="#039903")
