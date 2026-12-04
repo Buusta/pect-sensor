@@ -334,10 +334,13 @@ for i in range(0,len(measurements),2):
 
 measurement_listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-#Hier kan je de selection binden aan een command (dus het laten zien van een grafiek)
-measurement_listbox.bind("<<ListboxSelect>>", lambda e: print(measurement_listbox.curselection()))
-
-delete_measurement = tk.Button(frame_right, text="Verwijder meting", state="disabled")
+delete_measurement = tk.Button(frame_right, 
+                               text="Verwijder meting", 
+                               state="disabled",
+                               command=lambda: measurement_listbox.delete(measurement_listbox.curselection()))
 delete_measurement.pack(side=tk.BOTTOM, padx=5, pady=5)
+
+#Hier kan je de selection binden aan een command (dus het laten zien van een grafiek)
+measurement_listbox.bind("<<ListboxSelect>>", lambda e: delete_measurement.configure(state="active"))
 
 root.mainloop()
