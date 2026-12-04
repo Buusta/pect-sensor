@@ -21,11 +21,11 @@ root = tk.Tk()
 root.wm_title("PECT-control")
 
 # Framing
-frame_left = tk.Frame(root, bg="lightblue", bd=3, relief=tk.RIDGE)
+frame_left = tk.Frame(root, bd=3, relief=tk.RIDGE)
 frame_left.pack(side=tk.LEFT,
                 fill=tk.BOTH,
                 expand=True)
-frame_right = tk.Frame(root, bg="blue", bd=3, relief=tk.RIDGE)
+frame_right = tk.Frame(root, bd=3, relief=tk.RIDGE)
 frame_right.pack(side=tk.RIGHT,
                 fill=tk.BOTH,
                 expand=True)
