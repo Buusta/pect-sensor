@@ -21,10 +21,16 @@ root = tk.Tk()
 root.wm_title("PECT-control")
 
 # Framing
-frame_left = tk.Frame(root, width=200, height=200)
-frame_left.pack(padx=10, pady=10, side=tk.LEFT)
-frame_right = tk.Frame(root, width=200, height=200)
-frame_right.pack(padx=10, pady=10, side=tk.RIGHT)
+frame_left = tk.Frame(root)
+frame_left.pack(padx=10,
+                pady=10,
+                side=tk.LEFT,
+                fill=tk.BOTH)
+frame_right = tk.Frame(root)
+frame_right.pack(padx=10,
+                 pady=10,
+                 side=tk.RIGHT,
+                 expand=True)
 
 # Top menu
 menubar = tk.Menu(root)
@@ -43,6 +49,7 @@ menubar.add_cascade(menu=file_menu, label="File")
 ports_menu = tk.Menu(menubar, tearoff=0)
 menubar.add_cascade(menu=ports_menu, label="Ports")
 
+file_menu.add_command(label="Quit", command=lambda: exit())
 
 # Connection
 connection_label = tk.Label(frame_left, text="Niet verbonden", font=("Arial", 10))
@@ -285,9 +292,6 @@ toolbar.update()
 
 canvas.mpl_connect("key_press_event", lambda event: print(f"you pressed {event.key}"))
 canvas.mpl_connect("key_press_event", key_press_handler)
-
-button_quit = tk.Button(master=root, text="Quit", command=lambda: exit())
-button_quit.pack(side=tk.BOTTOM, pady=10)
 
 toolbar.pack(side=tk.BOTTOM, fill=tk.X)
 canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
