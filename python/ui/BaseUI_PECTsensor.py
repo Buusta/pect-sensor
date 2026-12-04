@@ -9,6 +9,7 @@ from matplotlib.backend_bases import key_press_handler
 from matplotlib.backends._backend_tk import NavigationToolbar2Tk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
+from serial.tools.list_ports_common import ListPortInfo
 
 from core import pec_sensor as pec
 from core import pect
@@ -23,38 +24,18 @@ root.wm_title("PECT-control")
 menubar = tk.Menu(root)
 root["menu"] = menubar
 
+
 def exit():
     sensor.protocol.disconnect()
     root.destroy()
 
-menu_ports = tk.Menu(menubar, tearoff=0)
-menubar.add_cascade(menu=menu_ports, label="Ports")
 
-# menubar.add_cascade(menu=menu_test, label="Test")
-# menu_test = tk.Menu(menubar, tearoff=0)
-# menu_test.add_command(label="2+2", command=lambda: test())
-# menu_test.add_command(label=";)")
-# menu_test.add_command(label="Exit", command=lambda: exit())
+ports_menu = tk.Menu(menubar, tearoff=0)
+menubar.add_cascade(menu=ports_menu, label="Ports")
 
-# measure_settings_10 = pec.MeasurementSettings(10, 15, 15)
-# measure_settings_100 = pec.MeasurementSettings(100, 15, 15)
-# measure_settings_1000 = pec.MeasurementSettings(1000, 15, 15)
-# menu_test.add_command(
-#     label="Start Measure 1000",
-#     command=lambda: sensor.measure(measure_settings_1000, set_mst_cache),
-# )
-# menu_test.add_command(
-#     label="Start Measure 100",
-#     command=lambda: sensor.measure(measure_settings_100, set_mst_cache),
-# )
-# menu_test.add_command(
-#     label="Start Measure 10",
-#     command=lambda: sensor.measure(measure_settings_10, set_mst_cache),
-# )
-# menu_test.add_command(label="Ping Sensor", command=lambda: sensor.ping())
 
 # Connection
-connection_label = tk.Label(root, text="Not Connected", font=("Arial", 10))
+connection_label = tk.Label(root, text="Niet verbonden", font=("Arial", 10))
 connection_label.pack(side=tk.TOP)
 
 state_label = tk.Label(
@@ -65,32 +46,70 @@ state_label = tk.Label(
 )
 state_label.pack(side=tk.TOP, pady=5)
 
-# Disconnect button
-def disconnect_button():
-    if not sensor.protocol.serial == None:
-        if sensor.protocol.serial.is_open == True:
-            menu_ports.entryconfigure(
-                "Disconnect",
-                state='normal'
-            )
 
-for p in sensor.protocol.available_ports:
-    menu_ports.add_command(label=f'{p}', command= lambda p=p: [sensor.protocol.connect(p.vid),
-                                                               connection_label.config(text=f"Connected via: {p}"),
-                                                               state_label.config(text="Wachten op meting..."),
-                                                               disconnect_button()])
-if sensor.protocol.available_ports == []:
-    menu_ports.add_command(label='No port found', state="disabled", command=None)
+connected_port: ListPortInfo | None = None
 
-menu_ports.add_separator()
-menu_ports.add_command(label='Disconnect',
-                       command= lambda: [sensor.protocol.disconnect(),
-                                        connection_label.config(text=f"Disconnected"),
-                                        menu_ports.entryconfigure(
-                                                        "Disconnect",
-                                                        state='disabled'
-                                                        )],
-                        state='disabled')
+
+def disconnect():
+    global connected_port
+    connected_port = None
+    sensor.protocol.disconnect()
+    update_ports_menu(sensor.protocol.get_available_ports())
+    state_label.config(text="Wachten op connectie...")
+    connection_label.config(text="Niet verbonden")
+    calibrate_button.config(state="disabled")
+    start_button.config(state="disabled")
+
+
+def connect_to_port(port):
+    global connected_port
+    connected_port = port
+    sensor.protocol.connect(port.vid)
+    update_ports_menu(sensor.protocol.get_available_ports())
+    state_label.config(text="Wachten op kalibratie...")
+    connection_label.config(text=f"Verbonden met {port}")
+    calibrate_button.config(state="active")
+
+
+def update_ports_menu(ports):
+    global connected_port
+    ports_menu.delete(0, "end")
+
+    if ports == []:
+        ports_menu.add_command(label="No ports found", state="disabled")
+        if not connected_port is None:
+            connected_port = None
+            disconnect()
+
+    else:
+        for p in ports:
+            ports_menu.add_command(label=f"{p}", command=lambda p=p: connect_to_port(p))
+        if not connected_port in ports:
+            connected_port = None
+            disconnect()
+
+    if not connected_port is None:
+        ports_menu.add_command(label="Disconnect", command=disconnect)
+
+
+
+available_ports = None
+
+
+def scan_ports():
+    global available_ports
+    current_ports = sensor.protocol.get_available_ports()
+    root.after(1000, scan_ports)
+
+    if current_ports == available_ports:
+        return
+
+    update_ports_menu(current_ports)
+    available_ports = current_ports
+
+
+scan_ports()
+
 
 # Labels voor de gemiddelde waarde
 thickness_label = tk.Label(root, text="Dikte in mm: ", font=("Arial", 14, "bold"))
@@ -115,12 +134,14 @@ def set_mst_cache(df):
     global measurement_df
     measurement_df = df
     update_graph()
+    state_label.config(text="Meting klaar...")
 
 
 def set_cal_cache(df):
     global calibration_df
     calibration_df = df
-    print("calibrated")
+    start_button.config(state="active")
+    state_label.config(text="Wachten op meting...")
 
 
 def update_graph():
@@ -142,26 +163,26 @@ def update_graph():
         measurement_processor.df["normalized_data_residuals"],
     )
 
-    #if keuze == "Residuals en Fit":
+    # if keuze == "Residuals en Fit":
     #    ax.plot(x=measurement_processor.df["time_ms"],
     #            y=measurement_processor.df["normalized_data_residuals"],
     #            label="Residuals",
     #            color="red")
-        #ax.plot(data_fit, label="Fit", color="blue")
-    
-    #elif keuze == "Residuals":
+    # ax.plot(data_fit, label="Fit", color="blue")
+
+    # elif keuze == "Residuals":
     #    ax.plot(x=measurement_processor.df["time_ms"],
     #            y=measurement_processor.df["normalized_data_residuals"],
     #            label="Residuals",
     #            color="red")
 
-    #elif keuze == "Fit":
+    # elif keuze == "Fit":
     #    ax.plot(x=measurement_processor.df["time_ms"],
     #            y=measurement_processor.df["normalized_data_residuals"],
     #            label="Fit",
     #            color="blue")
 
-    #elif keuze == "Raw Hallsensor Data":
+    # elif keuze == "Raw Hallsensor Data":
     #    ax.plot(x=measurement_processor.df["time_ms"],
     #            y=measurement_processor.df["mT"],
     #            label="Raw Hallsensor Data",
@@ -187,6 +208,7 @@ def update_graph():
 def start():
     measure_settings = pec.MeasurementSettings(msts.get(), 15, 15)
     sensor.measure(measure_settings, set_mst_cache)
+    state_label.config(text="Wachten op meting...")
 
 
 # Stop knop
@@ -203,16 +225,19 @@ def stop():
 def calibrate():
     measure_settings = pec.MeasurementSettings(msts.get(), 15, 15)
     sensor.measure(measure_settings, set_cal_cache)
+    state_label.config(text="Wachten op kalibratie...")
 
 
 # Knoppen
 button_frame = tk.Frame(root)
 button_frame.pack()
 
-start_button = tk.Button(button_frame, text="Start", command=start)
+start_button = tk.Button(button_frame, text="Start", command=start, state="disabled")
 start_button.pack(side=tk.LEFT, padx=5, pady=5)
 
-calibrate_button = tk.Button(button_frame, text="Calibrate", command=calibrate)
+calibrate_button = tk.Button(
+    button_frame, text="Kalibreer", command=calibrate, state="disabled"
+)
 calibrate_button.pack(side=tk.LEFT, padx=5, pady=5)
 
 
@@ -224,7 +249,7 @@ def set_msts(event=None):
 
 
 spinbox = tk.Spinbox(
-    button_frame, width=4, to=1000, command=set_msts, textvariable=msts
+    button_frame, width=4, to=1000, command=set_msts, textvariable=msts, increment=10
 )
 spinbox.pack(side=tk.LEFT, padx=5, pady=5)
 spinbox.bind("<Return>", set_msts)
