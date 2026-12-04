@@ -176,6 +176,7 @@ def set_mst_cache(df):
     processor = pect.DataProcessor(df)
     processor.name = f"mst_{mst}"
     measurements.append(processor)
+    update_measurement_list()
     mst += 1
 
 
@@ -187,9 +188,10 @@ def set_cal_cache(df):
     processor = pect.DataProcessor(df)
     processor.name = "calibration"
     if len(measurements) > 0:
-        measurements[0] = pect.DataProcessor(df)
+        measurements[0] = processor
     else:
-        measurements.append(pect.DataProcessor(df))
+        measurements.append(processor)
+    update_measurement_list()
 
 
 def update_graph():
@@ -287,7 +289,7 @@ calibrate_button = tk.Button(
 calibrate_button.pack(side=tk.LEFT, padx=5, pady=5)
 
 
-msts: tk.IntVar = tk.IntVar(value=100)
+msts: tk.IntVar = tk.IntVar(value=10)
 
 
 def set_msts(event=None):
@@ -321,8 +323,21 @@ toolbar.pack(side=tk.BOTTOM, fill=tk.X)
 canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
 #Measurement Selection
-measurements = ["banaan", "appel", "sinaasappel","fortnite"]
-measurement_choices = tk.StringVar(value=measurements)
+# measurements = ["banaan", "appel", "sinaasappel","fortnite"]
+# measurement_choices = tk.StringVar(value=measurements)
+
+measurements_list = []
+measurement_choices = tk.StringVar(value=measurements_list)
+
+def update_measurement_list():
+    measurements_list.clear()
+
+    for mst in measurements:
+        measurements_list.append(mst.name)
+
+    measurement_choices.set(measurements_list)
+
+
 measurement_listbox = tk.Listbox(frame_right,
 #                                 height=50,
 #                                 width=100,
@@ -334,8 +349,8 @@ for i in range(0,len(measurements),2):
 
 measurement_listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-delete_measurement = tk.Button(frame_right, 
-                               text="Verwijder meting", 
+delete_measurement = tk.Button(frame_right,
+                               text="Verwijder meting",
                                state="disabled",
                                command=lambda: measurement_listbox.delete(measurement_listbox.curselection()))
 delete_measurement.pack(side=tk.BOTTOM, padx=5, pady=5)
