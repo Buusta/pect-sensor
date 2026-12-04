@@ -33,6 +33,7 @@ class DataProcessor:
         floor_time_range: tuple = (27.5, 30.0),
         name: str = ""
     ):
+        self.name = name
         self.df = df
         self.df["voltage"] = (
             self.df["value"] * 3.3 / 4096 * 1.5

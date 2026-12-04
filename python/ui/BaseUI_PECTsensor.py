@@ -47,9 +47,11 @@ menubar.add_cascade(menu=file_menu, label="Bestand")
 ports_menu = tk.Menu(menubar, tearoff=0)
 menubar.add_cascade(menu=ports_menu, label="Ports")
 
-file_menu.add_command(label="Afsluiten", command=lambda: exit())
 file_menu.add_command(label="Bestand opslaan", command=lambda: save_file())
 file_menu.add_command(label="Bestand openen", command=lambda: open_file())
+file_menu.add_command(label="Afsluiten", command=lambda: exit())
+file_menu.add_command(label="test",
+    command=lambda:print(measurements))
 
 # Connection
 connection_label = tk.Label(frame_left, text="Niet verbonden", font=("Arial", 10))
@@ -165,12 +167,16 @@ after_id = None
 measurement_df = pd.DataFrame()
 calibration_df = pd.DataFrame()
 
-
+mst = 0
 def set_mst_cache(df):
-    global measurement_df
+    global measurement_df, mst
     measurement_df = df
     update_graph()
     state_label.config(text="Meting klaar...")
+    processor = pect.DataProcessor(df)
+    processor.name = f"mst_{mst}"
+    measurements.append(processor)
+    mst += 1
 
 
 def set_cal_cache(df):
@@ -178,6 +184,12 @@ def set_cal_cache(df):
     calibration_df = df
     start_button.config(state="active")
     state_label.config(text="Wachten op meting...")
+    processor = pect.DataProcessor(df)
+    processor.name = "calibration"
+    if len(measurements) > 0:
+        measurements[0] = pect.DataProcessor(df)
+    else:
+        measurements.append(pect.DataProcessor(df))
 
 
 def update_graph():
@@ -189,8 +201,6 @@ def update_graph():
     #     return
 
     measurement_processor.get_residuals(calibration_processor)
-
-    measurements.append(measurement_processor)
 
     keuze = dropdown.get()
 
@@ -226,17 +236,18 @@ def update_graph():
     #            label="Raw Hallsensor Data",
     #            color="green")
 
-    ax.legend(loc="upper right")
+    # ax.legend(loc="upper right")
     ax.set_title("Live metingen")
     ax.set_ylabel("Intensiteit (in mT)")
     ax.set_xlabel("Tijd (in milliseconden)")
 
     canvas.draw()
 
-    average = np.mean(data)
+    # average = np.mean(data)
     # state_label.config(text=f"{average:.3f}", foreground="#039903")
 
     # after_id = root.after(100, update_graph)
+
 
 
 # Start knop
