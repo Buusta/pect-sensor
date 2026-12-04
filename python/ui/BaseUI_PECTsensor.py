@@ -20,6 +20,12 @@ sensor = pec.PECSensor(dispatch=dispatch)
 root = tk.Tk()
 root.wm_title("PECT-control")
 
+#Framing
+frame_left = tk.Frame(root, width=200, height=200)
+frame_left.pack(padx=10, pady=10, side=tk.LEFT)
+frame_right = tk.Frame(root, width=200, height=200)
+frame_right.pack(padx=10, pady=10, side=tk.RIGHT)
+
 # Top menu
 menubar = tk.Menu(root)
 root["menu"] = menubar
@@ -35,11 +41,11 @@ menubar.add_cascade(menu=ports_menu, label="Ports")
 
 
 # Connection
-connection_label = tk.Label(root, text="Niet verbonden", font=("Arial", 10))
+connection_label = tk.Label(frame_left, text="Niet verbonden", font=("Arial", 10))
 connection_label.pack(side=tk.TOP)
 
 state_label = tk.Label(
-    root,
+    frame_left,
     text="Wachten op connectie...",
     foreground="#B50000",
     font=("Arial", 18, "bold"),
@@ -112,14 +118,14 @@ scan_ports()
 
 
 # Labels voor de gemiddelde waarde
-thickness_label = tk.Label(root, text="Dikte in mm: ", font=("Arial", 14, "bold"))
+thickness_label = tk.Label(frame_left, text="Dikte in mm: ", font=("Arial", 14, "bold"))
 thickness_label.pack(side=tk.TOP, pady=10)
 
 # Matplotlib figure
 fig = Figure(figsize=(7, 4))
 ax = fig.add_subplot(111)
 
-canvas = FigureCanvasTkAgg(fig, master=root)
+canvas = FigureCanvasTkAgg(fig, master=frame_left)
 
 data = []
 
@@ -229,7 +235,7 @@ def calibrate():
 
 
 # Knoppen
-button_frame = tk.Frame(root)
+button_frame = tk.Frame(frame_left)
 button_frame.pack()
 
 start_button = tk.Button(button_frame, text="Start", command=start, state="disabled")
@@ -256,7 +262,7 @@ spinbox.bind("<Return>", set_msts)
 
 # Dropdown menu om meetdata aan te passen
 dropdown = ttk.Combobox(
-    root,
+    frame_left,
     values=["Residuals en Fit", "Fit", "Residuals", "Raw Hallsensor Data"],
     state="readonly",
 )
@@ -265,7 +271,7 @@ dropdown.current(0)
 dropdown.pack(pady=10)
 
 # pack_toolbar=False will make it easier to use a layout manager later on.
-toolbar = NavigationToolbar2Tk(canvas, root, pack_toolbar=False)
+toolbar = NavigationToolbar2Tk(canvas, frame_left, pack_toolbar=False)
 toolbar.update()
 
 canvas.mpl_connect("key_press_event", lambda event: print(f"you pressed {event.key}"))
