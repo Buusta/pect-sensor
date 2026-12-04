@@ -12,7 +12,7 @@ from matplotlib.figure import Figure
 from serial.tools.list_ports_common import ListPortInfo
 
 from core import pec_sensor as pec
-from core import pect
+from core import pect, pect_io
 
 dispatch = lambda fn: root.after(0, fn)
 sensor = pec.PECSensor(dispatch=dispatch)
@@ -32,11 +32,14 @@ root["menu"] = menubar
 
 measurements: list[pect.DataProcessor] = []
 
+
 def exit():
     sensor.protocol.disconnect()
     root.destroy()
 
 
+file_menu = tk.Menu(menubar, tearoff=0)
+menubar.add_cascade(menu=file_menu, label="File")
 ports_menu = tk.Menu(menubar, tearoff=0)
 menubar.add_cascade(menu=ports_menu, label="Ports")
 
@@ -61,8 +64,6 @@ def save_file():
     if len(measurements) == 0:
         return
 
-    for mst in measurements:
-        
 
 def disconnect():
     global connected_port
@@ -98,13 +99,14 @@ def update_ports_menu(ports):
     else:
         for p in ports:
             ports_menu.add_command(label=f"{p}", command=lambda p=p: connect_to_port(p))
-        if not connected_port in ports:
+        if not connected_port in ports and not connected_port is None:
             connected_port = None
             disconnect()
 
-    if not connected_port is None:
+    if connected_port is None:
+        ports_menu.add_command(label="Disconnected", state="disabled")
+    else:
         ports_menu.add_command(label="Disconnect", command=disconnect)
-
 
 available_ports = None
 
@@ -294,7 +296,7 @@ canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 measurements = ["banaan", "appel"]
 measurement_choices = tk.StringVar(value=measurements)
 measurement_listbox = tk.Listbox(frame_right,
-                                 height=20, 
+                                 height=20,
                                  listvariable=measurement_choices)
 measurement_listbox.pack()
 
