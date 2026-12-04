@@ -22,13 +22,9 @@ root.wm_title("PECT-control")
 
 # Framing
 frame_left = tk.Frame(root, bd=3, relief=tk.RIDGE)
-frame_left.pack(side=tk.LEFT,
-                fill=tk.BOTH,
-                expand=True)
+frame_left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 frame_right = tk.Frame(root, bd=3, relief=tk.RIDGE)
-frame_right.pack(side=tk.RIGHT,
-                fill=tk.BOTH,
-                expand=True)
+frame_right.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
 
 # Top menu
 menubar = tk.Menu(root)
@@ -69,22 +65,27 @@ def save_file():
     if len(measurements) == 0:
         return
 
-    f = filedialog.asksaveasfilename(initialfile = 'Untitled.pect',
-    defaultextension=".pect",filetypes=[("PECT measurement","*.pect")])
+    f = filedialog.asksaveasfilename(
+        initialfile="Untitled.pect",
+        defaultextension=".pect",
+        filetypes=[("PECT measurement", "*.pect")],
+    )
 
     pect_io.save_pect(f, measurements)
+
 
 def open_file():
     global measurements
     f = filedialog.askopenfilename(
-        defaultextension=".pect",
-        filetypes=[("PECT measurement","*.pect")
-        ])
+        defaultextension=".pect", filetypes=[("PECT measurement", "*.pect")]
+    )
 
     measurements = pect_io.load_pect(f)
     print(measurements)
 
+
 connected_port: ListPortInfo | None = None
+
 
 def disconnect():
     global connected_port
@@ -165,6 +166,7 @@ data = []
 running = False
 after_id = None
 
+
 def handle_calibration(df):
     start_button.config(state="active")
     state_label.config(text="Wachten op meting...", foreground="Goldenrod")
@@ -179,6 +181,8 @@ def handle_calibration(df):
 
 
 mst = 0
+
+
 def handle_measurement(df):
     global mst
     state_label.config(text="Meting klaar...", foreground="Green")
@@ -237,7 +241,6 @@ def update_graph(measurement: pect.DataProcessor):
     # state_label.config(text=f"{average:.3f}", foreground="#039903")
 
     # after_id = root.after(100, update_graph)
-
 
 
 # Start knop
@@ -310,7 +313,7 @@ canvas.mpl_connect("key_press_event", key_press_handler)
 toolbar.pack(side=tk.BOTTOM, fill=tk.X)
 canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-#Measurement Selection
+# Measurement Selection
 measurement_label = tk.Label(frame_right, text="Metingen", font=("Arial", 10, "bold"))
 measurement_label.pack(side=tk.TOP)
 
@@ -319,6 +322,7 @@ measurement_label.pack(side=tk.TOP)
 
 measurements_list = []
 measurement_choices = tk.StringVar(value=measurements_list)
+
 
 def update_measurement_list():
     measurements_list.clear()
@@ -332,11 +336,11 @@ def update_measurement_list():
 
 def alternating_colorize():
     # Colorize alternating lines of the listbox
-    for i in range(0,len(measurements)-1):
+    for i in range(0, len(measurements) - 1):
         if i % 2 == 0:
-            measurement_listbox.itemconfigure(i+1, background='#f0f0ff')
+            measurement_listbox.itemconfigure(i + 1, background="#f0f0ff")
         else:
-            measurement_listbox.itemconfigure(i+1, background='#ffffff')
+            measurement_listbox.itemconfigure(i + 1, background="#ffffff")
 
 
 def delete_measurement():
@@ -347,20 +351,31 @@ def delete_measurement():
     alternating_colorize()
 
 
-measurement_listbox = tk.Listbox(frame_right,
-#                                 height=50,
-#                                 width=100,
-                                 listvariable=measurement_choices)
+measurement_listbox = tk.Listbox(
+    frame_right,
+    #                                 height=50,
+    #                                 width=100,
+    listvariable=measurement_choices,
+)
 
 measurement_listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-delete_measurement_button = tk.Button(frame_right,
-                               text="Verwijder meting",
-                               state="disabled",
-                               command=lambda: delete_measurement())
+delete_measurement_button = tk.Button(
+    frame_right,
+    text="Verwijder meting",
+    state="disabled",
+    command=lambda: delete_measurement(),
+)
 delete_measurement_button.pack(side=tk.BOTTOM, padx=5, pady=5)
 
-#Hier kan je de selection binden aan een command (dus het laten zien van een grafiek)
-measurement_listbox.bind("<<ListboxSelect>>", lambda e: delete_measurement_button.configure(state="active"))
+# Hier kan je de selection binden aan een command (dus het laten zien van een grafiek)
+measurement_listbox.bind(
+    "<<ListboxSelect>>",
+    lambda e: [
+        delete_measurement_button.configure(state="active"),
+        update_graph(measurements[measurement_listbox.curselection()[0]]),
+    ],
+)
+
 
 root.mainloop()
