@@ -51,8 +51,6 @@ file_menu.add_command(label="Bestand opslaan", command=lambda: save_file())
 file_menu.add_command(label="Bestand openen", command=lambda: open_file())
 file_menu.add_separator()
 file_menu.add_command(label="Afsluiten", command=lambda: exit())
-file_menu.add_command(label="test",
-    command=lambda:print(measurements))
 
 # Connection
 connection_label = tk.Label(frame_left, text="Niet verbonden", font=("Arial", 10))
@@ -166,25 +164,7 @@ data = []
 running = False
 after_id = None
 
-measurement_df = pd.DataFrame()
-calibration_df = pd.DataFrame()
-
-mst = 0
-def set_mst_cache(df):
-    global measurement_df, mst
-    measurement_df = df
-    update_graph()
-    state_label.config(text="Meting klaar...", foreground="Green")
-    processor = pect.DataProcessor(df)
-    processor.name = f"mst_{mst}"
-    measurements.append(processor)
-    update_measurement_list()
-    mst += 1
-
-
-def set_cal_cache(df):
-    global calibration_df
-    calibration_df = df
+def handle_calibration(df):
     start_button.config(state="active")
     state_label.config(text="Wachten op meting...", foreground="Goldenrod")
     processor = pect.DataProcessor(df)
@@ -194,25 +174,30 @@ def set_cal_cache(df):
     else:
         measurements.append(processor)
     update_measurement_list()
+    update_graph(processor)
 
 
-def update_graph():
-    global data, after_id, measurement_df, calibration_df
+mst = 0
+def handle_measurement(df):
+    global mst
+    state_label.config(text="Meting klaar...", foreground="Green")
+    processor = pect.DataProcessor(df)
+    processor.name = f"mst_{mst}"
+    processor.get_residuals(measurements[0])
+    measurements.append(processor)
+    update_measurement_list()
+    update_graph(processor)
+    mst += 1
 
-    measurement_processor = pect.DataProcessor(measurement_df)
-    calibration_processor = pect.DataProcessor(calibration_df)
-    # if not running:
-    #     return
 
-    measurement_processor.get_residuals(calibration_processor)
-
+def update_graph(measurement: pect.DataProcessor):
     keuze = dropdown.get()
 
     ax.clear()
 
     ax.plot(
-        measurement_processor.df["time_ms"],
-        measurement_processor.df["normalized_data_residuals"],
+        measurement.df["time_ms"],
+        measurement.df["mT"],
     )
 
     # if keuze == "Residuals en Fit":
@@ -257,7 +242,7 @@ def update_graph():
 # Start knop
 def start():
     measure_settings = pec.MeasurementSettings(msts.get(), 15, 15)
-    sensor.measure(measure_settings, set_mst_cache)
+    sensor.measure(measure_settings, handle_measurement)
     state_label.config(text="Wachten op meting...", foreground="Goldenrod")
 
 
@@ -274,7 +259,7 @@ def stop():
 
 def calibrate():
     measure_settings = pec.MeasurementSettings(msts.get(), 15, 15)
-    sensor.measure(measure_settings, set_cal_cache)
+    sensor.measure(measure_settings, handle_calibration)
     state_label.config(text="Wachten op kalibratie...")
 
 
