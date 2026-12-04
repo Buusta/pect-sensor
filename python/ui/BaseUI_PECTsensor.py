@@ -290,4 +290,12 @@ button_quit.pack(side=tk.BOTTOM, pady=10)
 toolbar.pack(side=tk.BOTTOM, fill=tk.X)
 canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
+#Measurement Selection
+measurements = ["banaan", "appel"]
+measurement_choices = tk.StringVar(value=measurements)
+measurement_listbox = tk.Listbox(frame_right,
+                                 height=20, 
+                                 listvariable=measurement_choices)
+measurement_listbox.pack()
+
 root.mainloop()
