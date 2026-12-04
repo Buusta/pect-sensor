@@ -88,9 +88,7 @@ def update_ports_menu(ports):
             connected_port = None
             disconnect()
 
-    if connected_port is None:
-        ports_menu.add_command(label="Disconnected", state="disabled")
-    else:
+    if not connected_port is None:
         ports_menu.add_command(label="Disconnect", command=disconnect)
 
 
