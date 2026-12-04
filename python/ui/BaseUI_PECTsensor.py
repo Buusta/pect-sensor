@@ -20,7 +20,7 @@ sensor = pec.PECSensor(dispatch=dispatch)
 root = tk.Tk()
 root.wm_title("PECT-control")
 
-#Framing
+# Framing
 frame_left = tk.Frame(root, width=200, height=200)
 frame_left.pack(padx=10, pady=10, side=tk.LEFT)
 frame_right = tk.Frame(root, width=200, height=200)
@@ -30,6 +30,7 @@ frame_right.pack(padx=10, pady=10, side=tk.RIGHT)
 menubar = tk.Menu(root)
 root["menu"] = menubar
 
+measurements: list[pect.DataProcessor] = []
 
 def exit():
     sensor.protocol.disconnect()
@@ -55,6 +56,13 @@ state_label.pack(side=tk.TOP, pady=5)
 
 connected_port: ListPortInfo | None = None
 
+
+def save_file():
+    if len(measurements) == 0:
+        return
+
+    for mst in measurements:
+        
 
 def disconnect():
     global connected_port
@@ -96,7 +104,6 @@ def update_ports_menu(ports):
 
     if not connected_port is None:
         ports_menu.add_command(label="Disconnect", command=disconnect)
-
 
 
 available_ports = None
