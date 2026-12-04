@@ -21,16 +21,14 @@ root = tk.Tk()
 root.wm_title("PECT-control")
 
 # Framing
-frame_left = tk.Frame(root)
-frame_left.pack(padx=10,
-                pady=10,
-                side=tk.LEFT,
-                fill=tk.BOTH)
-frame_right = tk.Frame(root)
-frame_right.pack(padx=10,
-                 pady=10,
-                 side=tk.RIGHT,
-                 expand=True)
+frame_left = tk.Frame(root, bg="lightblue")
+frame_left.pack(side=tk.LEFT,
+                fill=tk.BOTH,
+                expand=True)
+frame_right = tk.Frame(root, bg="blue")
+frame_right.pack(side=tk.RIGHT,
+                fill=tk.BOTH,
+                expand=True)
 
 # Top menu
 menubar = tk.Menu(root)
@@ -297,11 +295,11 @@ toolbar.pack(side=tk.BOTTOM, fill=tk.X)
 canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
 #Measurement Selection
-measurements = ["banaan", "appel"]
-measurement_choices = tk.StringVar(value=measurements)
-measurement_listbox = tk.Listbox(frame_right,
-                                 height=20,
-                                 listvariable=measurement_choices)
-measurement_listbox.pack()
+#measurements = ["banaan", "appel"]
+#measurement_choices = tk.StringVar(value=measurements)
+#measurement_listbox = tk.Listbox(frame_right,
+#                                 height=20,
+#                                 listvariable=measurements)
+#measurement_listbox.pack(side=tk.LEFT)
 
 root.mainloop()
