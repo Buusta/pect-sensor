@@ -172,7 +172,7 @@ def set_mst_cache(df):
     global measurement_df, mst
     measurement_df = df
     update_graph()
-    state_label.config(text="Meting klaar...")
+    state_label.config(text="Meting klaar...", foreground="Green")
     processor = pect.DataProcessor(df)
     processor.name = f"mst_{mst}"
     measurements.append(processor)
@@ -184,7 +184,7 @@ def set_cal_cache(df):
     global calibration_df
     calibration_df = df
     start_button.config(state="active")
-    state_label.config(text="Wachten op meting...")
+    state_label.config(text="Wachten op meting...", foreground="Goldenrod")
     processor = pect.DataProcessor(df)
     processor.name = "calibration"
     if len(measurements) > 0:
@@ -256,7 +256,7 @@ def update_graph():
 def start():
     measure_settings = pec.MeasurementSettings(msts.get(), 15, 15)
     sensor.measure(measure_settings, set_mst_cache)
-    state_label.config(text="Wachten op meting...")
+    state_label.config(text="Wachten op meting...", foreground="Goldenrod")
 
 
 # Stop knop
@@ -323,6 +323,9 @@ toolbar.pack(side=tk.BOTTOM, fill=tk.X)
 canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
 #Measurement Selection
+measurement_label = tk.Label(frame_right, text="Metingen", font=("Arial", 10, "bold"))
+measurement_label.pack(side=tk.TOP)
+
 # measurements = ["banaan", "appel", "sinaasappel","fortnite"]
 # measurement_choices = tk.StringVar(value=measurements)
 
@@ -342,10 +345,6 @@ measurement_listbox = tk.Listbox(frame_right,
 #                                 height=50,
 #                                 width=100,
                                  listvariable=measurement_choices)
-
-# Colorize alternating lines of the listbox
-for i in range(0,len(measurements),2):
-    measurement_listbox.itemconfigure(i+1, background='#f0f0ff')
 
 measurement_listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
