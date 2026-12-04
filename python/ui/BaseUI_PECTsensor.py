@@ -340,6 +340,12 @@ def update_measurement_list():
 
     measurement_choices.set(measurements_list)
 
+    # Colorize alternating lines of the listbox
+    for i in range(0,len(measurements),2):
+        if i == len(measurements)-1:
+            break
+        measurement_listbox.itemconfigure(i+1, background='#f0f0ff')
+
 
 measurement_listbox = tk.Listbox(frame_right,
 #                                 height=50,
