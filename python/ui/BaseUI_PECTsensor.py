@@ -21,11 +21,11 @@ root = tk.Tk()
 root.wm_title("PECT-control")
 
 # Framing
-frame_left = tk.Frame(root, bg="lightblue")
+frame_left = tk.Frame(root, bg="lightblue", bd=3, relief=tk.RIDGE)
 frame_left.pack(side=tk.LEFT,
                 fill=tk.BOTH,
                 expand=True)
-frame_right = tk.Frame(root, bg="blue")
+frame_right = tk.Frame(root, bg="blue", bd=3, relief=tk.RIDGE)
 frame_right.pack(side=tk.RIGHT,
                 fill=tk.BOTH,
                 expand=True)
@@ -310,11 +310,23 @@ toolbar.pack(side=tk.BOTTOM, fill=tk.X)
 canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
 #Measurement Selection
-#measurements = ["banaan", "appel"]
-#measurement_choices = tk.StringVar(value=measurements)
-#measurement_listbox = tk.Listbox(frame_right,
-#                                 height=20,
-#                                 listvariable=measurements)
-#measurement_listbox.pack(side=tk.LEFT)
+measurements = ["banaan", "appel", "sinaasappel","fortnite"]
+measurement_choices = tk.StringVar(value=measurements)
+measurement_listbox = tk.Listbox(frame_right,
+#                                 height=50,
+#                                 width=100,
+                                 listvariable=measurement_choices)
+
+# Colorize alternating lines of the listbox
+for i in range(0,len(measurements),2):
+    measurement_listbox.itemconfigure(i+1, background='#f0f0ff')
+
+measurement_listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
+#Hier kan je de selection binden aan een command (dus het laten zien van een grafiek)
+measurement_listbox.bind("<<ListboxSelect>>", lambda e: print(measurement_listbox.curselection()))
+
+delete_measurement = tk.Button(frame_right, text="Verwijder meting", state="disabled")
+delete_measurement.pack(side=tk.BOTTOM, padx=5, pady=5)
 
 root.mainloop()
