@@ -302,12 +302,22 @@ spinbox.bind("<Return>", set_msts)
 dropdown_var = tk.StringVar(frame_left)
 dropdown_var.set("Kies visualisatie")
 
+def test(wattt):
+    print("test", wattt)
+
+    if len(measurement_listbox.curselection()) > 0:
+      update_graph(measurements[measurement_listbox.curselection()[0]])
+      print("should be updated now")
+
 dropdown = tk.OptionMenu(
     frame_left,
     dropdown_var,
     *["Residuals en Fit", "Fit", "Residuals", "Raw Hallsensor Data"],
+    command=test
 )
 dropdown.pack()
+
+
 
 # pack_toolbar=False will make it easier to use a layout manager later on.
 toolbar = NavigationToolbar2Tk(canvas, frame_left, pack_toolbar=False)
