@@ -81,7 +81,7 @@ def open_file():
     )
 
     measurements = pect_io.load_pect(f)
-    print(measurements)
+    update_measurement_list()
 
 
 connected_port: ListPortInfo | None = None
@@ -302,12 +302,9 @@ spinbox.bind("<Return>", set_msts)
 dropdown_var = tk.StringVar(frame_left)
 dropdown_var.set("Kies visualisatie")
 
-def test(wattt):
-    print("test", wattt)
-
+def drowpdown_graph_update(dropdown_selection):
     if len(measurement_listbox.curselection()) > 0:
       update_graph(measurements[measurement_listbox.curselection()[0]])
-      print("should be updated now")
 
 dropdown = tk.OptionMenu(
     frame_left,
