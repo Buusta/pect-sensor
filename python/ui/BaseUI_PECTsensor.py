@@ -247,6 +247,10 @@ def update_graph(measurement: pect.DataProcessor):
     # average = np.mean(data)
     # state_label.config(text=f"{average:.3f}", foreground="#039903")
 
+def clear_graph():
+    ax.clear()
+    canvas.draw()
+
 
 # Start knop
 def start():
@@ -302,7 +306,7 @@ spinbox.bind("<Return>", set_msts)
 dropdown_var = tk.StringVar(frame_left)
 dropdown_var.set("Kies visualisatie")
 
-def drowpdown_graph_update(dropdown_selection):
+def dropdown_graph_update(dropdown_selection):
     if len(measurement_listbox.curselection()) > 0:
       update_graph(measurements[measurement_listbox.curselection()[0]])
 
@@ -310,7 +314,7 @@ dropdown = tk.OptionMenu(
     frame_left,
     dropdown_var,
     *["Residuals en Fit", "Fit", "Residuals", "Raw Hallsensor Data"],
-    command=test
+    command=dropdown_graph_update
 )
 dropdown.pack()
 
@@ -363,6 +367,12 @@ def delete_measurement():
     measurements.pop(unpacked_index)
     alternating_colorize()
 
+    sel = measurement_listbox.curselection()
+    if len(sel) > 0:
+        update_graph(measurements[sel[0]])
+    else:
+        clear_graph()
+
 
 measurement_listbox = tk.Listbox(
     frame_right,
@@ -380,13 +390,16 @@ delete_measurement_button = tk.Button(
 delete_measurement_button.pack(side=tk.BOTTOM, padx=5, pady=5)
 
 # Hier kan je de selection binden aan een command (dus het laten zien van een grafiek)
-measurement_listbox.bind(
-    "<<ListboxSelect>>",
-    lambda e: [
-        delete_measurement_button.configure(state="active"),
-        update_graph(measurements[measurement_listbox.curselection()[0]]),
-    ],
-)
+def on_measurement_select(event=None):
+    sel = measurement_listbox.curselection()
+    if len(sel) > 0:
+        delete_measurement_button.configure(state="active")
+        update_graph(measurements[sel[0]])
+    else:
+        delete_measurement_button.configure(state="disabled")
+        clear_graph()
+
+measurement_listbox.bind("<<ListboxSelect>>", on_measurement_select)
 
 
 root.mainloop()
