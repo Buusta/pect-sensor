@@ -196,41 +196,48 @@ def handle_measurement(df):
 
 
 def update_graph(measurement: pect.DataProcessor):
-    keuze = dropdown.get()
-
+    keuze = dropdown_var.get()
+    #print(keuze)
     ax.clear()
 
-    ax.plot(
-        measurement.df["time_ms"],
-        measurement.df["mT"],
-    )
+    if keuze == "Residuals en Fit":
+       ax.plot(
+           measurement.df["time_ms"],
+           measurement.df["normalized_data_residuals"],
+           label="Residuals",
+           color="red"
+        )
 
-    # if keuze == "Residuals en Fit":
-    #    ax.plot(x=measurement_processor.df["time_ms"],
-    #            y=measurement_processor.df["normalized_data_residuals"],
-    #            label="Residuals",
-    #            color="red")
-    # ax.plot(data_fit, label="Fit", color="blue")
+    elif keuze == "Residuals":
+       ax.plot(
+           measurement.df["time_ms"],
+           measurement.df["normalized_data_residuals"],
+           label="Residuals",
+           color="red"
+        )
 
-    # elif keuze == "Residuals":
-    #    ax.plot(x=measurement_processor.df["time_ms"],
-    #            y=measurement_processor.df["normalized_data_residuals"],
-    #            label="Residuals",
-    #            color="red")
+    elif keuze == "Fit":
+       ax.plot(
+           measurement.df["time_ms"],
+           measurement.df["normalized_data_residuals"],
+           label="Fit",
+           color="blue"
+        )
 
-    # elif keuze == "Fit":
-    #    ax.plot(x=measurement_processor.df["time_ms"],
-    #            y=measurement_processor.df["normalized_data_residuals"],
-    #            label="Fit",
-    #            color="blue")
+    elif keuze == "Raw Hallsensor Data":
+       ax.plot(
+           measurement.df["time_ms"],
+           measurement.df["mT"],
+           label="Raw Hallsensor Data",
+           color="green"
+        )
 
-    # elif keuze == "Raw Hallsensor Data":
-    #    ax.plot(x=measurement_processor.df["time_ms"],
-    #            y=measurement_processor.df["mT"],
-    #            label="Raw Hallsensor Data",
-    #            color="green")
+    else:
+        ax.plot(
+            measurement.df["time_ms"],
+            measurement.df["mT"],
+        )
 
-    # ax.legend(loc="upper right")
     ax.set_title("Live metingen")
     ax.set_ylabel("Intensiteit (in mT)")
     ax.set_xlabel("Tijd (in milliseconden)")
@@ -239,8 +246,6 @@ def update_graph(measurement: pect.DataProcessor):
 
     # average = np.mean(data)
     # state_label.config(text=f"{average:.3f}", foreground="#039903")
-
-    # after_id = root.after(100, update_graph)
 
 
 # Start knop
@@ -294,14 +299,15 @@ spinbox.pack(side=tk.LEFT, padx=5, pady=5)
 spinbox.bind("<Return>", set_msts)
 
 # Dropdown menu om meetdata aan te passen
-dropdown = ttk.Combobox(
-    frame_left,
-    values=["Residuals en Fit", "Fit", "Residuals", "Raw Hallsensor Data"],
-    state="readonly",
-)
+dropdown_var = tk.StringVar(frame_left)
+dropdown_var.set("Kies visualisatie")
 
-dropdown.current(0)
-dropdown.pack(pady=10)
+dropdown = tk.OptionMenu(
+    frame_left,
+    dropdown_var,
+    *["Residuals en Fit", "Fit", "Residuals", "Raw Hallsensor Data"],
+)
+dropdown.pack()
 
 # pack_toolbar=False will make it easier to use a layout manager later on.
 toolbar = NavigationToolbar2Tk(canvas, frame_left, pack_toolbar=False)
@@ -353,8 +359,6 @@ def delete_measurement():
 
 measurement_listbox = tk.Listbox(
     frame_right,
-    #                                 height=50,
-    #                                 width=100,
     listvariable=measurement_choices,
 )
 
