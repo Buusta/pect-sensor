@@ -1,8 +1,5 @@
 import tkinter as tk
-from tkinter import filedialog, ttk
-
-import numpy as np
-import pandas as pd
+from tkinter import filedialog
 
 # Implement the default Matplotlib key bindings.
 from matplotlib.backend_bases import key_press_handler
@@ -92,7 +89,7 @@ def disconnect():
     connected_port = None
     sensor.protocol.disconnect()
     update_ports_menu(sensor.protocol.get_available_ports())
-    state_label.config(text="Wachten op connectie...")
+    state_label.config(text="Wachten op connectie...", foreground="#B50000")
     connection_label.config(text="Niet verbonden")
     calibrate_button.config(state="disabled")
     start_button.config(state="disabled")
@@ -103,7 +100,7 @@ def connect_to_port(port):
     connected_port = port
     sensor.protocol.connect(port.vid)
     update_ports_menu(sensor.protocol.get_available_ports())
-    state_label.config(text="Wachten op kalibratie...")
+    state_label.config(text="Start kalibratie...")
     connection_label.config(text=f"Verbonden met {port}")
     calibrate_button.config(state="active")
 
@@ -169,7 +166,7 @@ after_id = None
 
 def handle_calibration(df):
     start_button.config(state="active")
-    state_label.config(text="Wachten op meting...", foreground="Goldenrod")
+    state_label.config(text="Start meting...", foreground="Goldenrod")
     processor = pect.DataProcessor(df)
     processor.name = "calibration"
     if len(measurements) > 0:
@@ -197,39 +194,33 @@ def handle_measurement(df):
 
 def update_graph(measurement: pect.DataProcessor):
     keuze = dropdown_var.get()
-    #print(keuze)
+    # print(keuze)
     ax.clear()
 
-    if keuze == "Residuals en Fit":
-       ax.plot(
-           measurement.df["time_ms"],
-           measurement.df["normalized_data_residuals"],
-           label="Residuals",
-           color="red"
+    if (
+        keuze == "Residuals en Fit" or keuze == "Residuals"
+    ) and "normalized_data_residuals" in measurement.df:
+        ax.plot(
+            measurement.df["time_ms"],
+            measurement.df["normalized_data_residuals"],
+            label="Residuals",
+            color="red",
         )
 
-    elif keuze == "Residuals":
-       ax.plot(
-           measurement.df["time_ms"],
-           measurement.df["normalized_data_residuals"],
-           label="Residuals",
-           color="red"
-        )
-
-    elif keuze == "Fit":
-       ax.plot(
-           measurement.df["time_ms"],
-           measurement.df["normalized_data_residuals"],
-           label="Fit",
-           color="blue"
+    elif keuze == "Fit" and "normalized_data_residuals" in measurement.df:
+        ax.plot(
+            measurement.df["time_ms"],
+            measurement.df["normalized_data_residuals"],
+            label="Fit",
+            color="blue",
         )
 
     elif keuze == "Raw Hallsensor Data":
-       ax.plot(
-           measurement.df["time_ms"],
-           measurement.df["mT"],
-           label="Raw Hallsensor Data",
-           color="green"
+        ax.plot(
+            measurement.df["time_ms"],
+            measurement.df["mT"],
+            label="Raw Hallsensor Data",
+            color="green",
         )
 
     else:
@@ -246,6 +237,7 @@ def update_graph(measurement: pect.DataProcessor):
 
     # average = np.mean(data)
     # state_label.config(text=f"{average:.3f}", foreground="#039903")
+
 
 def clear_graph():
     ax.clear()
@@ -306,18 +298,19 @@ spinbox.bind("<Return>", set_msts)
 dropdown_var = tk.StringVar(frame_left)
 dropdown_var.set("Kies visualisatie")
 
+
 def dropdown_graph_update(dropdown_selection):
     if len(measurement_listbox.curselection()) > 0:
-      update_graph(measurements[measurement_listbox.curselection()[0]])
+        update_graph(measurements[measurement_listbox.curselection()[0]])
+
 
 dropdown = tk.OptionMenu(
     frame_left,
     dropdown_var,
     *["Residuals en Fit", "Fit", "Residuals", "Raw Hallsensor Data"],
-    command=dropdown_graph_update
+    command=dropdown_graph_update,
 )
 dropdown.pack()
-
 
 
 # pack_toolbar=False will make it easier to use a layout manager later on.
@@ -353,7 +346,7 @@ def update_measurement_list():
 
 def alternating_colorize():
     # Colorize alternating lines of the listbox
-    for i in range(0, len(measurements) - 1):
+    for i in range(len(measurements) - 1):
         if i % 2 == 0:
             measurement_listbox.itemconfigure(i + 1, background="#f0f0ff")
         else:
@@ -389,6 +382,7 @@ delete_measurement_button = tk.Button(
 )
 delete_measurement_button.pack(side=tk.BOTTOM, padx=5, pady=5)
 
+
 # Hier kan je de selection binden aan een command (dus het laten zien van een grafiek)
 def on_measurement_select(event=None):
     sel = measurement_listbox.curselection()
@@ -398,6 +392,7 @@ def on_measurement_select(event=None):
     else:
         delete_measurement_button.configure(state="disabled")
         clear_graph()
+
 
 measurement_listbox.bind("<<ListboxSelect>>", on_measurement_select)
 
