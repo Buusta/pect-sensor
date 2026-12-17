@@ -17,3 +17,8 @@ target/
 
 # PyInstaller build output and temporary files
 /build/.tmp/
+
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
