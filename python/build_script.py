@@ -30,12 +30,21 @@ shutil.rmtree(WORK, ignore_errors=True)
 OUTPUT.mkdir(parents=True, exist_ok=True)
 WORK.mkdir(parents=True, exist_ok=True)
 
+UI_DIR = SOURCE.parent
+
+local_modules = [
+    file.stem
+    for file in UI_DIR.glob("*.py")
+    if file != SOURCE and file.name != "__init__.py"
+]
+
 command = [
     sys.executable, "-m", "PyInstaller",
     "--noconfirm",
     "--clean",
     "--onefile",
     "--hidden-import=PIL._tkinter_finder",
+    "--paths", str(UI_DIR),
     "--distpath", str(OUTPUT),
     "--workpath", str(WORK),
     "--specpath", str(WORK),
