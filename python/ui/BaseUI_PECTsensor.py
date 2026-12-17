@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import filedialog
 
+import rename_listbox_entry
+
 # Implement the default Matplotlib key bindings.
 from matplotlib.backend_bases import key_press_handler
 from matplotlib.backends._backend_tk import NavigationToolbar2Tk
@@ -395,6 +397,15 @@ def on_measurement_select(event=None):
 
 
 measurement_listbox.bind("<<ListboxSelect>>", on_measurement_select)
+
+def rename_measurement(idx: int, name: str):
+    if not len(measurements) >= idx: return
+
+    measurements[idx].name = name
+
+rename_listbox_entry.enable_renaming(measurement_listbox, rename_measurement)
+
+
 
 
 root.mainloop()
