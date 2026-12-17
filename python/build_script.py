@@ -39,7 +39,11 @@ command = [
     "--distpath", str(OUTPUT),
     "--workpath", str(WORK),
     "--specpath", str(WORK),
-    "--name", "BaseUI_PECTsensor",
+    "--name", (
+        "PECT-control-linux.x86_64"
+        if SYSTEM == "Linux"
+        else "PECT-control-windows.exe"
+    ),
     str(SOURCE),
 ]
 
