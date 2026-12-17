@@ -14,3 +14,6 @@ target/
 !.vscode/settings.json
 
 .zed/
+
+# PyInstaller build output and temporary files
+/build/.tmp/
