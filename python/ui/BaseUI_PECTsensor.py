@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import filedialog
 
+import pect_graph
 import rename_listbox_entry
 
 # Implement the default Matplotlib key bindings.
@@ -154,11 +155,25 @@ scan_ports()
 thickness_label = tk.Label(frame_left, text="Dikte in mm: ", font=("Arial", 14, "bold"))
 thickness_label.pack(side=tk.TOP, pady=10)
 
-# Matplotlib figure
-fig = Figure(figsize=(7, 4))
-ax = fig.add_subplot(111)
+# Dropdown menu om meetdata aan te passen
+dropdown_var = tk.StringVar(frame_left)
+dropdown_var.set("Kies visualisatie")
 
-canvas = FigureCanvasTkAgg(fig, master=frame_left)
+def dropdown_graph_update(dropdown_selection):
+    if len(measurement_listbox.curselection()) > 0:
+        graph.update_graph(measurements[measurement_listbox.curselection()[0]])
+
+dropdown = tk.OptionMenu(
+    frame_left,
+    dropdown_var,
+    *["Residuals en Fit", "Fit", "Residuals", "Raw Hallsensor Data"],
+    command=dropdown_graph_update,
+)
+dropdown.pack()
+
+# Matplotlib figure
+graph: pect_graph.Graph = pect_graph.Graph(frame_left, dropdown_var)
+canvas = graph.canvas
 
 data = []
 
@@ -176,7 +191,7 @@ def handle_calibration(df):
     else:
         measurements.append(processor)
     update_measurement_list()
-    update_graph(processor)
+    graph.update_graph(processor)
 
 
 mst = 0
@@ -190,60 +205,8 @@ def handle_measurement(df):
     processor.get_residuals(measurements[0])
     measurements.append(processor)
     update_measurement_list()
-    update_graph(processor)
+    graph.update_graph(processor)
     mst += 1
-
-
-def update_graph(measurement: pect.DataProcessor):
-    keuze = dropdown_var.get()
-    # print(keuze)
-    ax.clear()
-
-    if (
-        keuze == "Residuals en Fit" or keuze == "Residuals"
-    ) and "normalized_data_residuals" in measurement.df:
-        ax.plot(
-            measurement.df["time_ms"],
-            measurement.df["normalized_data_residuals"],
-            label="Residuals",
-            color="red",
-        )
-
-    elif keuze == "Fit" and "normalized_data_residuals" in measurement.df:
-        ax.plot(
-            measurement.df["time_ms"],
-            measurement.df["normalized_data_residuals"],
-            label="Fit",
-            color="blue",
-        )
-
-    elif keuze == "Raw Hallsensor Data":
-        ax.plot(
-            measurement.df["time_ms"],
-            measurement.df["mT"],
-            label="Raw Hallsensor Data",
-            color="green",
-        )
-
-    else:
-        ax.plot(
-            measurement.df["time_ms"],
-            measurement.df["mT"],
-        )
-
-    ax.set_title("Live metingen")
-    ax.set_ylabel("Intensiteit (in mT)")
-    ax.set_xlabel("Tijd (in milliseconden)")
-
-    canvas.draw()
-
-    # average = np.mean(data)
-    # state_label.config(text=f"{average:.3f}", foreground="#039903")
-
-
-def clear_graph():
-    ax.clear()
-    canvas.draw()
 
 
 # Start knop
@@ -296,23 +259,12 @@ spinbox = tk.Spinbox(
 spinbox.pack(side=tk.LEFT, padx=5, pady=5)
 spinbox.bind("<Return>", set_msts)
 
-# Dropdown menu om meetdata aan te passen
-dropdown_var = tk.StringVar(frame_left)
-dropdown_var.set("Kies visualisatie")
 
 
-def dropdown_graph_update(dropdown_selection):
-    if len(measurement_listbox.curselection()) > 0:
-        update_graph(measurements[measurement_listbox.curselection()[0]])
 
 
-dropdown = tk.OptionMenu(
-    frame_left,
-    dropdown_var,
-    *["Residuals en Fit", "Fit", "Residuals", "Raw Hallsensor Data"],
-    command=dropdown_graph_update,
-)
-dropdown.pack()
+
+
 
 
 # pack_toolbar=False will make it easier to use a layout manager later on.
@@ -364,9 +316,9 @@ def delete_measurement():
 
     sel = measurement_listbox.curselection()
     if len(sel) > 0:
-        update_graph(measurements[sel[0]])
+        graph.update_graph(measurements[sel[0]])
     else:
-        clear_graph()
+        graph.clear_graph()
 
 
 measurement_listbox = tk.Listbox(
@@ -390,22 +342,23 @@ def on_measurement_select(event=None):
     sel = measurement_listbox.curselection()
     if len(sel) > 0:
         delete_measurement_button.configure(state="active")
-        update_graph(measurements[sel[0]])
+        graph.update_graph(measurements[sel[0]])
     else:
         delete_measurement_button.configure(state="disabled")
-        clear_graph()
+        graph.clear_graph()
 
 
 measurement_listbox.bind("<<ListboxSelect>>", on_measurement_select)
 
+
 def rename_measurement(idx: int, name: str):
-    if not len(measurements) >= idx: return
+    if not len(measurements) >= idx:
+        return
 
     measurements[idx].name = name
 
+
 rename_listbox_entry.enable_renaming(measurement_listbox, rename_measurement)
-
-
 
 
 root.mainloop()
