@@ -3,6 +3,7 @@ from tkinter import filedialog
 
 import pect_graph
 import rename_listbox_entry
+import measurement_listbox
 
 # Implement the default Matplotlib key bindings.
 from matplotlib.backend_bases import key_press_handler
@@ -284,35 +285,35 @@ measurement_label.pack(side=tk.TOP)
 # measurements = ["banaan", "appel", "sinaasappel","fortnite"]
 # measurement_choices = tk.StringVar(value=measurements)
 
-measurements_list = []
-measurement_choices = tk.StringVar(value=measurements_list)
+# measurements_list = []
+# measurement_choices = tk.StringVar(value=measurements_list)
+measurement_listbox =
+
+# def update_measurement_list():
+#     measurements_list.clear()
+#
+#     for mst in measurements:
+#         measurements_list.append(mst.name)
+#
+#     measurement_choices.set(measurements_list)
+#     alternating_colorize()
 
 
-def update_measurement_list():
-    measurements_list.clear()
-
-    for mst in measurements:
-        measurements_list.append(mst.name)
-
-    measurement_choices.set(measurements_list)
-    alternating_colorize()
-
-
-def alternating_colorize():
-    # Colorize alternating lines of the listbox
-    for i in range(len(measurements) - 1):
-        if i % 2 == 0:
-            measurement_listbox.itemconfigure(i + 1, background="#f0f0ff")
-        else:
-            measurement_listbox.itemconfigure(i + 1, background="#ffffff")
+# def alternating_colorize():
+#     # Colorize alternating lines of the listbox
+#     for i in range(len(measurements) - 1):
+#         if i % 2 == 0:
+#             measurement_listbox.itemconfigure(i + 1, background="#f0f0ff")
+#         else:
+#             measurement_listbox.itemconfigure(i + 1, background="#ffffff")
 
 
 def delete_measurement():
     index = measurement_listbox.curselection()
-    measurement_listbox.delete(index)
-    unpacked_index = index[0]
+#     measurement_listbox.delete(index)
+#     unpacked_index = index[0]
     measurements.pop(unpacked_index)
-    alternating_colorize()
+#     alternating_colorize()
 
     sel = measurement_listbox.curselection()
     if len(sel) > 0:
@@ -321,12 +322,12 @@ def delete_measurement():
         graph.clear_graph()
 
 
-measurement_listbox = tk.Listbox(
-    frame_right,
-    listvariable=measurement_choices,
-)
-
-measurement_listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+# measurement_listbox = tk.Listbox(
+#     frame_right,
+#     listvariable=measurement_choices,
+# )
+#
+#     measurement_listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
 delete_measurement_button = tk.Button(
     frame_right,
